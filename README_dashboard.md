@@ -2,6 +2,13 @@
 
 Aplicação Streamlit que consulta o endpoint `/nps` ao iniciar a sessão e quando a pessoa solicita atualização. O painel permite filtrar período e `userRole`, alternar a evolução entre mês e trimestre, e consultar o NPS por perfil.
 
+## Publicação desta entrega
+
+- **Dashboard público:** https://asksuite-nps-dashboard.streamlit.app/
+- **Repositório público:** https://github.com/marimartignago/dashboard
+- Hospedagem: Streamlit Community Cloud.
+- O painel é público, conforme solicitado; qualquer pessoa com o link pode visualizar os dados apresentados. A senha da API fica nos secrets do serviço e não está no repositório.
+
 ## Rodar localmente
 
 1. Use Python 3.10 ou superior e instale as dependências:
