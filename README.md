@@ -1,11 +1,12 @@
-# Asksuite NPS Dashboard
+# Asksuite RevOps Dashboard
 
-Painel live de NPS para o desafio técnico de RevOps.
+Painel com duas visões para o desafio técnico.
 
-- **Abrir painel:** https://asksuite-nps-dashboard.streamlit.app/
-- **Fonte:** endpoint `/nps` do desafio.
-- **Atualização:** ao iniciar a sessão ou clicar em **Atualizar dados agora**.
-- **Filtros:** período e perfil; evolução mensal ou trimestral.
-- **Acesso:** público, conforme solicitado.
+- Abrir painel: https://asksuite-nps-dashboard.streamlit.app/
+- NPS live: consulta /nps ao iniciar a sessão ou ao clicar em Atualizar dados agora.
+- Forecast: pipeline bruto, ponderado e elegível por etapa, time e mês, além do cenário ajustado por saúde.
+- Referência do forecast: 30/10/2026; usa snapshots exportados pelo notebook.
+- Acesso público, conforme definido para a entrega.
+- Streamlit Community Cloud: apps sem tráfego por 12 horas podem entrar em repouso e ser reativados na visita.
 
-Veja [README_dashboard.md](README_dashboard.md) para regras de qualidade, execução local e detalhes da publicação. A credencial da API fica nos secrets do Streamlit Community Cloud; nunca a inclua no repositório.
+Veja README_dashboard.md para detalhes. A senha da API fica nos secrets do Streamlit Community Cloud; nunca a inclua no repositório.
