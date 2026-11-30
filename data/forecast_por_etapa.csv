@@ -1,0 +1,7 @@
+﻿stage,pipeline_bruto_original,pipeline_bruto_ajustado,forecast_ponderado_base,forecast_elegivel,forecast_sem_outliers,quantidade_deals_abertos,quantidade_deals_elegiveis
+Apresentação,3518950.0,3518950.0,1055685.0,51540.0,51540.0,16,10
+Fechamento,81350.0,81350.0,73215.0,42210.0,42210.0,5,2
+Negociação,115650.0,137450.0,96215.0,63700.0,63700.0,10,4
+Proposta,2861250.0,2861250.0,1430625.0,1396000.0,91000.0,13,8
+Qualificação,563100.0,563100.0,56310.0,24220.0,24220.0,33,16
+,48300.0,48300.0,0.0,0.0,0.0,3,0
