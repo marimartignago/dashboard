@@ -1,67 +1,46 @@
-# Dashboard live de NPS
+# Dashboard de NPS e Forecast
 
-Aplicação Streamlit que consulta o endpoint `/nps` ao iniciar a sessão e quando a pessoa solicita atualização. O painel permite filtrar período e `userRole`, alternar a evolução entre mês e trimestre, e consultar o NPS por perfil.
+Aplicação Streamlit com NPS live e visualização do forecast por etapa, time e mês. O NPS consulta /nps ao iniciar a sessão ou quando a pessoa solicita atualização. A visão de forecast usa snapshots do notebook, com referência em 30/10/2026.
 
-## Publicação desta entrega
+## Links
 
-- **Dashboard público:** https://asksuite-nps-dashboard.streamlit.app/
-- **Repositório público:** https://github.com/marimartignago/dashboard
+- Dashboard público: https://asksuite-nps-dashboard.streamlit.app/
+- Repositório público: https://github.com/marimartignago/dashboard
 - Hospedagem: Streamlit Community Cloud.
-- O painel é público, conforme solicitado; qualquer pessoa com o link pode visualizar os dados apresentados. A senha da API fica nos secrets do serviço e não está no repositório.
+- Acesso público; qualquer pessoa com o link pode ver as métricas agregadas, inclusive valores do forecast.
+- Apps sem tráfego por 12 horas podem entrar em repouso. Uma visita permite reativá-los, com possível espera de inicialização.
 
 ## Rodar localmente
 
-1. Use Python 3.10 ou superior e instale as dependências:
+Use Python 3.10 ou superior:
 
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate  # Windows: .venv\Scripts\activate
-   pip install -r requirements.txt
-   ```
+~~~bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+export REVOPS_API_PASSWORD='sua-senha-da-api'
+streamlit run nps_dashboard.py
+~~~
 
-2. Configure a senha da API no ambiente, sem incluí-la no código ou no repositório:
+Opcionalmente, configure REVOPS_API_USER (padrão candidato) e REVOPS_API_BASE_URL (padrão: host do desafio). Não coloque a senha no código, no repositório ou no navegador.
 
-   ```bash
-   export REVOPS_API_PASSWORD='sua-senha-da-api'
-   ```
+A visão Forecast lê os CSVs em data/. Para regenerá-los, execute o notebook e copie as tabelas de forecast exportadas para essa pasta.
 
-   Opcionalmente, defina `REVOPS_API_USER` (padrão `candidato`) e `REVOPS_API_BASE_URL` (padrão: host do desafio).
+## Publicar no Streamlit Community Cloud
 
-3. Inicie o painel:
+O app já está publicado. Para uma nova publicação, selecione o repositório, a branch e nps_dashboard.py em https://share.streamlit.io/. Configure REVOPS_API_PASSWORD, REVOPS_API_USER e REVOPS_API_BASE_URL em Advanced settings → Secrets.
 
-   ```bash
-   streamlit run nps_dashboard.py
-   ```
-
-## Publicar gratuitamente no Streamlit Community Cloud
-
-O Community Cloud oferece hospedagem gratuita e permite que o app seja privado. Para publicar:
-
-1. Coloque `nps_dashboard.py` e `requirements.txt` na raiz de um repositório GitHub dedicado. O repositório pode ser privado.
-2. Entre em [share.streamlit.io](https://share.streamlit.io/) com GitHub e autorize o acesso ao repositório.
-3. Crie o app apontando para o repositório, a branch e `nps_dashboard.py`.
-4. Em **Advanced settings → Secrets**, configure os valores abaixo. Não use nem compartilhe a senha em texto no código:
-
-   ```toml
-   REVOPS_API_PASSWORD = "<senha da API>"
-   REVOPS_API_USER = "candidato"
-   REVOPS_API_BASE_URL = "https://teste-revopsseuusuarioworkersdev.hanielle-azevedo.workers.dev"
-   ```
-
-5. Mantenha o app privado e convide a equipe avaliadora como viewers. O Streamlit envia convites por e-mail; cada pessoa precisa aceitar o convite para abrir o painel.
-
-O Community Cloud atualmente permite um app privado gratuito por workspace. Apps implantados de repositórios privados são privados por padrão; o acesso pode ser concedido individualmente pelo painel do Streamlit.
-
-## Regras de cálculo e qualidade
+## NPS e qualidade
 
 - NPS = percentual de promotores (notas 9–10) menos percentual de detratores (0–6); notas 7–8 são neutras.
-- Cópias exatas com o mesmo `response_id` são deduplicadas. IDs repetidos com conteúdo conflitante interrompem a atualização.
-- Respostas sem `response_id` são mantidas individualmente e aparecem no resumo de qualidade.
-- Notas inválidas ou ausentes e datas não interpretáveis não entram no cálculo; as contagens ficam visíveis no painel.
-- O horário de resposta é interpretado em UTC.
+- Cópias exatas do mesmo response_id são deduplicadas. IDs repetidos com conteúdo conflitante interrompem a atualização.
+- Respostas sem response_id são mantidas e contabilizadas individualmente.
+- Notas inválidas ou ausentes e datas não interpretáveis não entram no cálculo; as contagens aparecem no painel.
+- O timestamp de resposta é interpretado em UTC.
 
-## Publicação para a equipe
+## Forecast
 
-O código lê segredos do ambiente local ou do cofre `st.secrets` do Community Cloud; a senha fica no servidor, fora do navegador. O app local não implementa login próprio; não exponha uma instância pública sem uma camada de autenticação.
-
-Depois de publicar, abra o endereço pela conta da equipe, confirme o carregamento e o botão de atualização, e inclua o link com acesso de visualização liberado para a avaliação.
+- Ponderado base: valor do deal aberto multiplicado pelo peso oficial da etapa.
+- Elegível: ponderado após as decisões de qualidade e alocação temporal documentadas.
+- Ajustado por saúde: cenário de sensibilidade aplicado somente a upsells elegíveis; não substitui o forecast comercial.
+- Todos os valores são USD. Os CSVs são snapshot, não consulta live de /deals.
