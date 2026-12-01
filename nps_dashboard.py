@@ -208,17 +208,25 @@ def render_forecast() -> None:
     eligible = float(stage["forecast_elegivel"].sum())
     health_adjusted = float(tables["health"].loc[tables["health"]["team"].ne("TOTAL"), "forecast_ajustado_saude"].sum())
     st.subheader("Forecast do pipeline aberto")
-    st.caption("Snapshot analítico com referência em 30/10/2026. O NPS permanece live na outra visão.")
+    st.caption("Snapshot analítico com referência em 30/10/2026, gerado pelo notebook reexecutado em 01/12/2026. O NPS permanece live na outra visão.")
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Pipeline bruto ajustado", money_usd(gross))
     m2.metric("Forecast ponderado base", money_usd(base))
     m3.metric("Forecast elegível", money_usd(eligible), f"{eligible/base:.1%} do forecast base")
     m4.metric("Cenário ajustado por saúde", money_usd(health_adjusted), f"{health_adjusted/eligible-1:.1%} vs. elegível")
-    st.markdown(
+    risk_text = (
         f"**Risco nos upsells:** {money_usd(float(risk['forecast_upsell_com_risco_usd']))} "
-        f"({float(risk['percentual_forecast_upsell_com_risco']):.1f}% do forecast elegível de upsell) "
-        "está ligado a contas com ao menos um sinal definido de risco."
+        f"({float(risk['percentual_forecast_upsell_com_risco']):.1f}% do forecast elegível de upsell"
     )
+    if {"upsells_com_sinal_de_risco", "upsells_abertos_elegiveis"}.issubset(risk.index):
+        risk_text += (
+            f"; {int(risk['upsells_com_sinal_de_risco'])} de {int(risk['upsells_abertos_elegiveis'])} upsells elegíveis"
+        )
+    risk_text += (
+        ") está ligado a contas com ao menos um sinal de risco: churned, NPS por conta negativo "
+        "ou atividades/ações de bot abaixo do P25 das contas ativas do mesmo mercado."
+    )
+    st.markdown(risk_text)
     c1, c2 = st.columns(2)
     with c1:
         st.markdown("#### Forecast por etapa")
@@ -231,6 +239,14 @@ def render_forecast() -> None:
         chart = teams.rename(columns={"team":"Time","forecast_elegivel":"Elegível original","forecast_ajustado_saude":"Ajustado por saúde"})
         st.bar_chart(chart.set_index("Time")[["Elegível original","Ajustado por saúde"]])
         st.dataframe(chart[["Time","Elegível original","Ajustado por saúde"]], use_container_width=True, hide_index=True)
+    thresholds_path = data_dir / "limiares_p25_uso_por_mercado.csv"
+    if thresholds_path.exists():
+        thresholds = pd.read_csv(thresholds_path, encoding="utf-8-sig")
+        with st.expander("Limiares de baixo uso (P25 das contas ativas por mercado)"):
+            st.dataframe(
+                thresholds.rename(columns={"market_clean": "Mercado", "p25_atividades": "Atividades", "p25_acoes_bot": "Ações de bot"}),
+                use_container_width=True, hide_index=True,
+            )
     st.markdown("#### Forecast elegível por mês")
     month = tables["month"].rename(columns={"close_month":"Mês","forecast_elegivel":"Forecast elegível"})
     st.bar_chart(month.set_index("Mês")["Forecast elegível"])
@@ -239,6 +255,8 @@ def render_forecast() -> None:
             "- Forecast ponderado base aplica os pesos oficiais por etapa aos deals abertos.\n"
             "- Forecast elegível exclui negócios que precisam de revisão por data ou qualidade financeira.\n"
             "- O ajuste por saúde é um cenário de sensibilidade apenas para upsells elegíveis; não substitui o forecast comercial.\n"
+            "- Fatores do ajuste: conta churned 0%; NPS negativo ou uso abaixo do P25 do mercado 50%; dados incompletos 75%; "
+            "sem sinal 100%. Um único fator por deal, sem empilhar sinais.\n"
             "- Valores em USD. Os CSVs são agregados e representam o snapshot da análise, não uma consulta live de /deals."
         )
 
